@@ -1,43 +1,20 @@
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-*.so
-*.egg
-*.egg-info/
-dist/
-build/
+node_modules/
 .venv/
 venv/
-env/
+__pycache__/
+*.pyc
 .env
-*.sqlite3-journal
-*.db
-*.db-shm
-*.db-wal
-reference-server/bxp_data.db*
-
-# Node
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# OS
+.ENV
 .DS_Store
 Thumbs.db
-
-# Editors
-.vscode/
+dist/
+build/
+*.log
 .idea/
-*.swp
-*.swo
-
-# Replit-specific (internal tooling — not project files)
-.replit
-replit.md
-.local/
-.agents/
-attached_assets/
-.cache/
+.vscode/
+*.db
+*.sqlite
+*.sqlite3
+instance/
+.env.local
+*.env
