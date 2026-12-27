@@ -20,7 +20,6 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.test.ts\"",
     "conformance": "node ../../conformance/verify_typescript.mjs",
-    "lint": "eslint . --ext .ts",
     "prepublishOnly": "npm run typecheck && npm test && npm run conformance && npm run build"
   },
   "keywords": [

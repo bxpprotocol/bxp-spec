@@ -18,7 +18,6 @@ Output: datasets/live/<feed>-<city>-<timestamp>.bxp.json
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import subprocess
@@ -37,7 +36,7 @@ except ImportError:
     httpx = None
 
 try:
-    from bxp_sdk import write_bxp, validate_bxp_record, calculate_risk
+    from bxp_sdk import write_bxp, validate_bxp_record
 except ImportError as exc:
     raise SystemExit(f"bxp-sdk not importable: {exc}")
 

@@ -15,12 +15,9 @@ and on every push/PR to keep BXP data fresh and conformant.
 
 from __future__ import annotations
 
-import hashlib
 import json
-import os
 import subprocess
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -35,7 +32,7 @@ except ImportError:
     httpx = None
 
 try:
-    from bxp_sdk import write_bxp, validate_bxp, validate_bxp_record, calculate_risk
+    from bxp_sdk import write_bxp, validate_bxp_record
 except ImportError as exc:
     raise SystemExit(f"bxp-sdk not importable: {exc}")
 

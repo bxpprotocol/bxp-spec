@@ -8,7 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
-_Nothing yet. The next release will appear here._
+### Fixed
+- TypeScript SDK compile error, ledger functions in ES modules, and ledger hash format.
+- Stale published specification and site audit script. See `docs/BASELINE.md`.
+
+### Removed
+- Unused `requests` and `pydantic` SDK dependencies, AI tool config, duplicate requirements file.
 
 ---
 

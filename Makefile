@@ -140,7 +140,7 @@ site:               ## Regenerate everything published to the website
 	@echo "Website regenerated. Run 'make site-audit' before committing."
 
 site-audit:         ## Check published site for dead links and missing metadata
-	@$(PYTHON) scripts/audit_site.py
+	@$(PYTHON) scripts/audit_site.py $(PAGES_OUT)
 
 version-bump:       ## Show current version from git tags
 	@git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0 (no tags)"

@@ -46,10 +46,8 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: System :: Distributed Computing",
 ]
-dependencies = [
-    "requests>=2.31.0",
-    "pydantic>=2.0.0",
-]
+# The SDK and CLI run on the standard library alone; httpx is optional.
+dependencies = []
 
 # `urls` and `optional-dependencies` are sub-tables rather than inline tables.
 # TOML 1.0 forbids an inline table from spanning lines or ending in a trailing

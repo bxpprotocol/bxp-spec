@@ -488,6 +488,7 @@ export class BXPClient {
   async metrics(): Promise<string> {
     return this.req('GET', '/metrics');
   }
+}
 
 
 // ─────────────────────────────────────────────────────────────
@@ -543,7 +544,7 @@ function stableSort(value: unknown): unknown {
 
 export function entryHash(entry: ExposureEntry): string {
   const check = { ...entry };
-  delete check.entryHash;
+  delete (check as Partial<ExposureEntry>).entryHash;
   const payload = stableStringify(check);
   return "sha256:" + sha256hexSync(payload);
 }
@@ -553,10 +554,18 @@ export function entryHash(entry: ExposureEntry): string {
  * For browsers, falls back to async — callers in async contexts should await sha256hex.
  * Here we need sync, so use a small sync implementation for environments without crypto.subtle.
  */
+// This package is an ES module, so `require` does not exist in Node. A static
+// `import "fs"` would break browser bundles; ask the runtime instead.
+function nodeBuiltin(name: string): any {
+  const load = (globalThis as any).process?.getBuiltinModule; // Node >= 20.16 / 22.3
+  if (!load) throw new Error(`Node built-in "${name}" is not available`);
+  return load(name);
+}
+
 export function sha256hexSync(data: string): string {
   // Node.js
   try {
-    const { createHash } = require("crypto");
+    const { createHash } = nodeBuiltin("crypto");
     return createHash("sha256").update(data, "utf8").digest("hex");
   } catch { /* not Node.js or require not available */ }
   // Browser / Deno / Bun — synchronous SubtleCrypto is not available.
@@ -608,7 +617,8 @@ export async function createExposureEntry(
     previousHash,
     entryHash:        "", // placeholder, filled below
   };
-  entry.entryHash = await sha256hex(stableStringify({ ...entry, entryHash: "" }));
+  const { entryHash: _placeholder, ...body } = entry;
+  entry.entryHash = "sha256:" + await sha256hex(stableStringify(body));
   return entry;
 }
 
@@ -696,7 +706,7 @@ export async function appendToLedger(
 ): Promise<{ valid: boolean; entry?: ExposureEntry; errors: string[]; ledgerPath: string }> {
   // Browser-safe: no fs available. Return the entry for caller to store.
   let fs: any;
-  try { fs = require("fs"); } catch { fs = null; }
+  try { fs = nodeBuiltin("fs"); } catch { fs = null; }
 
   let entries: ExposureEntry[] = [];
   if (fs && fs.existsSync(ledgerPath)) {
@@ -743,7 +753,7 @@ export function readLedger(ledgerPath: string): {
   entryCount: number; chainValid: boolean;
 } {
   let fs: any;
-  try { fs = require("fs"); } catch { fs = null; }
+  try { fs = nodeBuiltin("fs"); } catch { fs = null; }
 
   if (!fs || !fs.existsSync(ledgerPath)) {
     return { valid: false, errors: [`Ledger not found: ${ledgerPath}`], entries: [], entryCount: 0, chainValid: false };

@@ -12,7 +12,11 @@ from pathlib import Path
 from urllib.parse import urlparse
 from xml.etree import ElementTree as ET
 
-SITE = Path(r"C:\Users\Aeron\bxpprotocol.github.io")
+# Pass the site checkout as the first argument; defaults to a sibling directory.
+_DEFAULT = Path(__file__).resolve().parents[2] / "bxpprotocol.github.io"
+SITE = Path(sys.argv[1]) if len(sys.argv) > 1 else _DEFAULT
+if not (SITE / "index.html").is_file():
+    sys.exit(f"site not found at {SITE}: pass its path as the first argument")
 problems = []
 
 
@@ -35,7 +39,7 @@ pages = sorted(p for p in SITE.glob("*.html"))
 print(f"{len(pages)} HTML pages\n")
 
 # ── 1. link integrity ─────────────────────────────────────────────────────
-all_files = {p.name for p in SITE.iterdir() if p.is_file()}
+all_files = {p.relative_to(SITE).as_posix() for p in SITE.rglob("*") if p.is_file()}
 checked = 0
 
 for page in pages:
@@ -67,6 +71,8 @@ for page in pages:
     # A noindex page (an error page) is excluded from indexing, so Open Graph
     # metadata on it serves no purpose and an inbound link is not expected.
     noindex = "noindex" in text
+    if 'http-equiv="refresh"' in text:
+        continue  # redirect stubs for old URLs need no metadata
     missing = [
         name
         for name, pat in NEEDED
@@ -117,7 +123,7 @@ for m in re.finditer(r'href="([^"#]+)"', idx):
 for page in pages:
     # index.html is the entry point, and 404.html is reached by a failed request
     # rather than by navigation, so neither needs an inbound link.
-    if page.name in ("index.html", "404.html"):
+    if page.name in ("index.html", "404.html") or 'http-equiv="refresh"' in page.read_text(encoding="utf-8"):
         continue
     if page.name not in linked_from_index:
         problems.append(f"{page.name}: not linked from index.html (orphaned)")
