@@ -9,7 +9,6 @@
   <a href="https://github.com/bxpprotocol/bxp-spec/actions"><img alt="CI" src="https://github.com/bxpprotocol/bxp-spec/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/bxpprotocol/bxp-spec"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-bxpprotocol-black.svg"></a>
   <a href="https://pypi.org/project/bxp-sdk/"><img alt="PyPI" src="https://img.shields.io/badge/PyPI-bxp--sdk-3775A9.svg?logo=pypi&logoColor=white"></a>
-  <a href="https://www.npmjs.com/package/@bxp/sdk"><img alt="npm" src="https://img.shields.io/badge/npm-@bxp%2Fsdk-CB3837.svg?logo=npm&logoColor=white"></a>
   <a href="https://discord.gg/bxp"><img alt="Discord" src="https://img.shields.io/badge/Discord-BXP%20Community-5865F2.svg?logo=discord&logoColor=white"></a>
   <a href="GOVERNANCE.md"><img alt="Governance" src="https://img.shields.io/badge/Governance-Transparent-8A2BE2.svg"></a>
 </p>
@@ -21,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bxpprotocol.github.io/bxp-spec/validator.html"><img alt="Try Validator" src="https://img.shields.io/badge/🔍_Live_Validator-Try_It_Now-FF6B35.svg?style=for-the-badge"></a>
+  <a href="https://bxpprotocol.github.io/validator.html"><img alt="Try Validator" src="https://img.shields.io/badge/🔍_Live_Validator-Try_It_Now-FF6B35.svg?style=for-the-badge"></a>
   <a href="#quick-start"><img alt="Quick Start" src="https://img.shields.io/badge/🚀_Quick_Start-30_Seconds-00D9AA.svg?style=for-the-badge"></a>
   <a href="https://github.com/bxpprotocol/bxp-spec/discussions"><img alt="Discussions" src="https://img.shields.io/badge/💬_Discussions-Join_Us-6F42C1.svg?style=for-the-badge"></a>
 </p>
@@ -70,12 +69,12 @@ bxp-protocol/
 ├── CONTRIBUTING.md                  Contribution guide
 ├── GOVERNANCE.md                    Project governance & transparency
 ├── reference-server/
-│   ├── server.py                    FastAPI reference node v2.1
+│   ├── server.py                    FastAPI reference node v2.2
 │   ├── database.py                  SQLite persistence layer
 │   ├── requirements.txt             Python dependencies
 │   └── tests/                       Pytest suite
 ├── sdk/
-│   ├── python/bxp_sdk.py            Python SDK v2.1
+│   ├── python/bxp_sdk.py            Python SDK v2.2
 │   ├── python/bxp_binary.py         Native binary .bxp codec
 │   └── typescript/
 │       ├── bxp-sdk.ts               TypeScript SDK
@@ -85,7 +84,7 @@ bxp-protocol/
 │   ├── generate_vectors.py
 │   ├── verify_python.py
 │   └── verify_typescript.mjs
-├── cli/bxp_cli.py                   Command-line tool v2.1
+├── cli/bxp_cli.py                   Command-line tool v2.2
 ├── integrations/
 │   ├── mqtt_bridge.py               MQTT → BXP bridge
 │   └── openaq_import.py             OpenAQ v3 API → BXP importer
@@ -141,7 +140,7 @@ git clone https://github.com/bxpprotocol/bxp-spec.git
 cd bxp-spec/sdk/typescript
 npm install
 npm run build      # emits dist/*.js and dist/*.d.ts
-npm test           # 20 tests
+npm test
 ```
 
 Then import it directly:
@@ -152,10 +151,6 @@ import { calculateRisk, decodeBxpBinary } from "./dist/bxp-sdk.js";
 
 `npm run conformance` additionally checks it against the 17 shared golden
 vectors, which is how byte-for-byte parity with the Python SDK is demonstrated.
-
-Once npm publishing is available the package name will be `@bxp/sdk` and the
-install will be a one-liner. The CI job is already configured and will activate
-without further changes.
 
 </details>
 
@@ -216,7 +211,7 @@ python cli/bxp_cli.py map ./readings/ --output map.html
 
 | Tool | Link | Description |
 |------|------|-------------|
-| **JSON Validator** | [bxpprotocol.github.io/bxp-spec/validator.html](https://bxpprotocol.github.io/bxp-spec/validator.html) | Paste JSON → instant validation + HRI calculation |
+| **JSON Validator** | [bxpprotocol.github.io/validator.html](https://bxpprotocol.github.io/validator.html) | Paste JSON → instant validation + HRI calculation |
 | **API Docs (Swagger)** | `http://localhost:5000/docs` | Interactive OpenAPI 3.0 docs (run server first) |
 | **Dashboard** | `http://localhost:5000/` | Live city data, maps, health advisories |
 | **Postman Collection** | `postman/BXP_Protocol.postman_collection.json` | Ready-to-use API requests |
@@ -294,10 +289,10 @@ A composite 0–100 score incorporating all available agents simultaneously, wei
 | Component | Status |
 |-----------|--------|
 | BXP v2.0 specification | ✅ Complete, with an explicit conformance model (§3.7, §15) |
-| Reference server v2.1 | ✅ Core reading/query endpoints implemented, including `/nearby` and `/sync` |
-| Python SDK v2.1 | ✅ Complete, including native binary format |
+| Reference server v2.2 | ✅ Core reading/query endpoints implemented, including `/nearby` and `/sync` |
+| Python SDK v2.2 | ✅ Complete, including native binary format |
 | TypeScript SDK | ✅ Complete, including native binary format (new) |
-| CLI tool v2.1 | ✅ Complete |
+| CLI tool v2.2 | ✅ Complete |
 | MQTT bridge | ✅ Complete |
 | OpenAQ importer | ✅ Complete — converts OpenAQ v3 data into valid BXP records |
 | Sample dataset | ✅ Complete |
@@ -313,8 +308,7 @@ A composite 0–100 score incorporating all available agents simultaneously, wei
 - Embedded C reference codec + ESP32/Arduino example, tested against the same conformance vectors as Python/TypeScript
 - PurpleAir (or similar low-cost-network API) importer, following the same trust-preserving pattern as `openaq_import.py`
 
-**v2.1 (planned)**
-- Python SDK pip package publication
+**Planned**
 - JavaScript/TypeScript npm package
 - Arduino SDK
 - ESP32 SDK

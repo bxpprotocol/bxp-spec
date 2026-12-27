@@ -36,12 +36,10 @@ Generated into the site (`make pages feed data-page site-artifacts`): `spec`, `a
 - Added: `.dockerignore`, ledger regression tests.
 - Site: web manifest pointed to missing icons and a missing `/docs` page; `robots.txt` pointed to the wrong sitemap; the app told users to open a clinician viewer that no longer exists; site CI mishandled root-relative links.
 
-## Open issues (need a decision)
+## Open issues
 
-1. **Cross-language hashes differ** for whole-number floats (Python writes `12.0`, JavaScript `12`) and non-ASCII text (Python escapes `µ`). SPEC 10.5.2 should define canonical JSON (RFC 8785 is the usual choice), with shared test vectors. This changes hashes of some existing ledgers.
-2. Three separate ledger implementations (Python, TypeScript, `js/shared.js`) can drift.
-3. `.bxp/` bots run on a schedule and commit to the repository; ingestion also runs on every push and pull request. Decide whether they are still wanted.
-4. `breathe.html` and `exposure.html` overlap. `breather.html` and `clinician.html` are redirects, kept so old links work.
-5. Large single files (`index.html`, `bxp_sdk.py`, `server.py`, `pages.py`) should be split, but only once pytest runs.
-6. `paho-mqtt`, used by the MQTT bridge, is not in a requirements file.
-7. Package metadata links to `/bxp-spec/` on the site domain; confirm that page exists.
+1. TypeScript package `@bxp/sdk` is not published to npm.
+2. Device IDs are public on readings, and k-anonymity can be gamed with several devices.
+3. Federation has a shared secret only: no node identity or trust.
+4. No embedded (ESP32/Arduino) implementation and no independent third-party one.
+5. Large files (`bxp_sdk.py`, `server.py`, `pages.py`, `index.html`) are unsplit; not urgent.

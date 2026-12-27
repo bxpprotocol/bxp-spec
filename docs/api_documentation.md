@@ -189,8 +189,9 @@ so a fresh validated reading 400 m away can beat a stale one 50 m away.
 **Example:** `GET /bxp/v2/nearby?lat=5.6037&lon=-0.187&radiusM=1500&agent=PM2_5`
 
 Each result carries `distanceM` and `relevanceScore`. Anonymous submissions are stored
-at geohash-5 precision (about 5 km), so their reported position is a cell centre; only
-readings from registered devices resolve to metre-level positions.
+at geohash-5 precision (about 5 km), and by default so are readings from registered devices,
+so the reported position is a cell centre. Nodes with fixed, non-personal sensors can set
+`BXP_DEVICE_PRECISION` (5-9) for finer positions.
 
 ---
 
@@ -216,7 +217,9 @@ are never skipped and a bogus timestamp cannot stall replication.
 A deleted reading arrives as `{"readingId": "...", "deleted": true, "deletionProof": "..."}`.
 A replica must erase its copy. Every reading carries its origin `nodeId`.
 
-If the node sets `BXP_NODE_SYNC_TOKEN`, send `Authorization: Bearer <token>`.
+Federation is closed by default. Set `BXP_NODE_SYNC_TOKEN` on the node and send
+`Authorization: Bearer <token>` with `/sync` and `/nodes/announce`. For local testing only,
+`BXP_OPEN_FEDERATION=true` allows both without a token.
 
 ---
 

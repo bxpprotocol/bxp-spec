@@ -176,12 +176,13 @@ function concatBytes(chunks: Uint8Array[]): Uint8Array {
  */
 export function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== 'object') {
-    return JSON.stringify(value);
+    return JSON.stringify(value) ?? 'null';
   }
   if (Array.isArray(value)) {
     return '[' + value.map(canonicalJson).join(',') + ']';
   }
-  const keys = Object.keys(value as Record<string, unknown>).sort();
+  const keys = Object.keys(value as Record<string, unknown>).sort()
+    .filter((k) => (value as Record<string, unknown>)[k] !== undefined);
   const parts = keys.map(
     (k) => JSON.stringify(k) + ':' + canonicalJson((value as Record<string, unknown>)[k])
   );

@@ -57,7 +57,7 @@ Both Python (`bxp_binary.py`) and TypeScript (`bxp-binary.ts`) consume untrusted
 - **Authentication**: 
   - Device registration: open, rate-limited (5/min/IP)
   - Node sync (`/sync`): shared secret (`BXP_NODE_SYNC_TOKEN`) — placeholder, real trust deferred to RFC
-  - No JWT/OAuth yet — planned for v2.1
+  - No JWT/OAuth yet
 - **SQL injection**: All queries parameterized (ruff S608 false positives suppressed in `database.py`)
 
 ### CLI Tool
@@ -74,7 +74,9 @@ These are **deliberate limitations** of a reference implementation; see [README 
 | Limitation | Status | Mitigation |
 |------------|--------|------------|
 | Device registration open | Known | Rate-limited 5/min/IP; production deployments SHOULD add auth |
-| `/sync` shared secret only | Known | Set `BXP_NODE_SYNC_TOKEN` env var; real node trust in future RFC |
+| `/sync` shared secret only | Known | Closed unless `BXP_NODE_SYNC_TOKEN` is set; real node trust in future RFC |
+| k-anonymity counts device IDs | Known | Someone registering 5 devices can reach the threshold |
+| Device IDs are public on readings | Known | Do not use names or serial numbers as device IDs |
 | Rate limiting in-memory | Known | Not distributed; use external rate limiter (nginx, Cloudflare) in production |
 | `X-Forwarded-For` ignored by default | Known | Enable `BXP_TRUST_PROXY_HEADERS=true` ONLY behind trusted proxy |
 | Binary encryption flag reserved, not implemented | Spec-defined | Encoder refuses rather than pretending (SPEC §4.1 flag bit 1) |
