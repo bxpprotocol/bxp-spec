@@ -1,13 +1,9 @@
 name: BXP Autonomous Sentinel
 
 on:
-  # Runs every 6 hours autonomously — the "always on" agent.
+  # No push or pull_request: this job holds a write token.
   schedule:
     - cron: "0 */6 * * *"
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

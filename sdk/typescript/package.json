@@ -1,6 +1,6 @@
 {
   "name": "@bxp/sdk",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
   "description": "BXP (Breathe Exposure Protocol) TypeScript SDK — Universal atmospheric exposure data interoperability",
   "main": "dist/bxp-sdk.js",

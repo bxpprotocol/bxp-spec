@@ -1,0 +1,56 @@
+[
+  {
+    "input": {
+      "b": 12.0,
+      "a": [
+        1.5,
+        -0.0,
+        1e+21,
+        1e-07,
+        1e-06,
+        100
+      ]
+    },
+    "canonical": "{\"a\":[1.5,0,1e+21,1e-7,0.000001,100],\"b\":12}",
+    "sha256": "sha256:975a6aef38a20d7a0d776b378f56608418d882f654933483f0c742a7d4ba812d"
+  },
+  {
+    "input": {
+      "unit": "\u00b5g/m\u00b3",
+      "city": "Accra",
+      "emoji": "\ud83d\ude00",
+      "ctrl": "a\n\u0001\""
+    },
+    "canonical": "{\"city\":\"Accra\",\"ctrl\":\"a\\n\\u0001\\\"\",\"emoji\":\"\ud83d\ude00\",\"unit\":\"\u00b5g/m\u00b3\"}",
+    "sha256": "sha256:eb9a93445bda27bfe6d2c3a9e43714f4f02edd10b30ba4effc0a6c6bfb34e24e"
+  },
+  {
+    "input": {
+      "agents": [
+        {
+          "agentId": "PM2_5",
+          "value": 80.0
+        }
+      ],
+      "quality": {
+        "flag": "VALIDATED",
+        "notes": null
+      },
+      "ok": true
+    },
+    "canonical": "{\"agents\":[{\"agentId\":\"PM2_5\",\"value\":80}],\"ok\":true,\"quality\":{\"flag\":\"VALIDATED\",\"notes\":null}}",
+    "sha256": "sha256:840f10bfcb74e158393476ceb2d4dcdf67a4358a17aec65a70f4ddf851b981e1"
+  },
+  {
+    "input": {
+      "10": 1,
+      "2": 2,
+      "\u00e9": 3,
+      "z": 4,
+      "\uff61": 5,
+      "\ud83d\ude00": 6
+    },
+    "canonical": "{\"10\":1,\"2\":2,\"z\":4,\"\u00e9\":3,\"\ud83d\ude00\":6,\"\uff61\":5}",
+    "sha256": "sha256:77c0231cf4bd713cc497d0202ef2f13843662c0500245816702b1e02368b97f9"
+  }
+]

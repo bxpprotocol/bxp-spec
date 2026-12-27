@@ -121,7 +121,7 @@ class BXPMQTTBridge:
         else:
             self.queue = None
 
-        self.mqtt = mqtt.Client()
+        self.mqtt = mqtt.Client(mqtt.CallbackAPIVersion.VERSION1)
         self.mqtt.on_connect    = self._on_connect
         self.mqtt.on_message    = self._on_message
         self.mqtt.on_disconnect = self._on_disconnect

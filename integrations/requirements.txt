@@ -1,0 +1,2 @@
+# MQTT bridge (integrations/mqtt_bridge.py)
+paho-mqtt>=2.1,<3

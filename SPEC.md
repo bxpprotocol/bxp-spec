@@ -498,6 +498,10 @@ Verification MUST follow this exact process:
 5. If hashes do not match: `verification.status = "Tampered"`
 6. If Ed25519 signature present: verify against device public key
 
+#### 5.5.1a Canonical JSON
+
+Every BXP hash (`payloadHash`, `entryHash`) MUST be computed over canonical JSON as defined by RFC 8785: object keys sorted by UTF-16 code units, no insignificant whitespace, strings in raw UTF-8, numbers in ECMAScript form (`12.0` is written `12`), and `NaN`/`Infinity` rejected. Shared test cases are in `conformance/canonical_json.json`.
+
 ### 5.6 Quality Flags
 
 | Flag | Code | Description |
