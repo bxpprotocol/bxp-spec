@@ -43,10 +43,10 @@
   "author": {
     "name": "BXP Protocol Contributors",
     "email": "bxpprotocol@proton.me",
-    "url": "https://bxpprotocol.github.io/bxp-spec/"
+    "url": "https://bxpprotocol.github.io/"
   },
   "license": "Apache-2.0",
-  "homepage": "https://bxpprotocol.github.io/bxp-spec/",
+  "homepage": "https://bxpprotocol.github.io/",
   "repository": {
     "type": "git",
     "url": "https://github.com/bxpprotocol/bxp-spec",

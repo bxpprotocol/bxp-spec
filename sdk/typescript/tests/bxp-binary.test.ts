@@ -193,3 +193,8 @@ test('decompression bomb is rejected, not inflated', async () => {
   const grownMb = (process.memoryUsage().rss - before) / 1e6;
   assert.ok(grownMb < 200, `memory grew by ${grownMb.toFixed(0)} MB`);
 });
+
+test("undefined fields are left out, so the payload stays valid JSON", async () => {
+  const { canonicalJson } = await import("../bxp-binary.ts");
+  assert.equal(canonicalJson({ b: undefined, a: [undefined, 1] }), '{"a":[null,1]}');
+});

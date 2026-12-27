@@ -47,6 +47,8 @@ import json
 import struct
 import zlib
 
+from bxp_canonical import canonical_json
+
 MAGIC = 0x42585000  # "BXP\0"
 
 # The highest major version this decoder understands. Per SPEC.md §5.8,
@@ -131,9 +133,7 @@ def encode_bxp_binary(
 
     major, minor = _version_tuple(record.get("bxpVersion", "2.0"))
 
-    payload_json = json.dumps(
-        record, sort_keys=True, separators=(",", ":"), default=str
-    ).encode("utf-8")
+    payload_json = canonical_json(record).encode("utf-8")
 
     flags = 0
     if compress:

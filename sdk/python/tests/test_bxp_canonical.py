@@ -25,3 +25,10 @@ def test_pre_2_2_python_hashes_still_verify():
     record = {"value": 12.0, "unit": "µg/m³"}
     old = json.dumps(record, sort_keys=True, separators=(",", ":"))
     assert hash_matches(record, "sha256:" + hashlib.sha256(old.encode()).hexdigest())
+
+
+def test_binary_payload_uses_the_same_bytes_as_typescript():
+    from bxp_binary import encode_bxp_binary
+
+    raw = encode_bxp_binary({"value": 12.0, "unit": "µg/m³"})
+    assert raw[32:] == '{"unit":"µg/m³","value":12}'.encode()
