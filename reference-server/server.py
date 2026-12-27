@@ -66,15 +66,17 @@ log = logging.getLogger("bxp.server")
 # ─── Config ───────────────────────────────────────────────────
 AQICN_TOKEN  = os.environ.get("AQICN_TOKEN", "")
 NODE_ID      = os.environ.get("BXP_NODE_ID", "bxp-public-node-001")
-# Shared-secret gate for GET /bxp/v2/sync (spec §7 Stage 7 / §8.2.2 calls
+# Shared-secret gate for GET /bxp/v2/sync and POST /bxp/v2/nodes/announce (spec §7 Stage 7 / §8.2.2 calls
 # for "Node Token" auth). Full node identity/trust/reputation is
 # explicitly deferred to a future RFC per spec §7 — this env var is a
 # functional placeholder for that, not the eventual trust system. If
-# unset, /sync is open (consistent with this reference server's other
-# not-yet-hardened auth columns, e.g. devices/register's unenforced
-# "API Key").
+# unset, both endpoints are closed unless BXP_OPEN_FEDERATION=true.
 BXP_NODE_SYNC_TOKEN = os.environ.get("BXP_NODE_SYNC_TOKEN", "")
 NODE_TYPE    = os.environ.get("BXP_NODE_TYPE", "reference")
+OPEN_FEDERATION = os.environ.get("BXP_OPEN_FEDERATION", "").lower() in ("1", "true", "yes")
+# Geohash precision kept for authenticated devices (SPEC.md 9.1: 5 by default).
+# Stored coordinates are public, so raise this only for non-personal fixed sensors.
+DEVICE_PRECISION = min(9, max(5, int(os.environ.get("BXP_DEVICE_PRECISION") or 5)))
 
 
 # Upper bounds on client-controlled sizes. Every list/string a client can send
@@ -402,7 +404,7 @@ async def _preload_cities():
 app = FastAPI(
     title="BXP Protocol Node",
     description="Open standard for atmospheric exposure data - https://github.com/bxpprotocol/bxp-spec",
-    version="2.1.0",
+    version="2.2.0",
     docs_url="/docs",
     openapi_url="/openapi.json",
     lifespan=lifespan,
@@ -426,6 +428,18 @@ def _auth_device(authorization: Optional[str]) -> Optional[str]:
     if not device:
         raise HTTPException(status_code=401, detail="Invalid or expired device token.")
     return device
+
+
+def _require_node_token(authorization: Optional[str]) -> None:
+    """Federation is closed unless a node token is set or the operator opts into open mode."""
+    if BXP_NODE_SYNC_TOKEN:
+        scheme, _, token = (authorization or "").partition(" ")
+        supplied = token.strip() if scheme.lower() == "bearer" else ""
+        if not hmac.compare_digest(supplied.encode(), BXP_NODE_SYNC_TOKEN.encode()):
+            raise HTTPException(status_code=401, detail="Invalid or missing node token.")
+    elif not OPEN_FEDERATION:
+        raise HTTPException(status_code=403,
+                            detail="Federation is disabled: set BXP_NODE_SYNC_TOKEN.")
 
 
 def _require_geohash(geohash: str, min_len: int = 5) -> None:
@@ -589,8 +603,8 @@ async def submit_readings(request: Request, authorization: Optional[str] = Heade
         # SPEC.md 9.1: anonymous submissions are stored at precision-5 only,
         # their exact coordinates are coarsened to that cell's centre.
         if authed_device:
-            lat, lon = raw.latitude, raw.longitude
-            stored_geohash = geo.encode_geohash(lat, lon, 7)
+            stored_geohash = geo.encode_geohash(raw.latitude, raw.longitude, DEVICE_PRECISION)
+            lat, lon = geo.cell_center(stored_geohash)
             device_uuid = authed_device
         else:
             stored_geohash = geo.encode_geohash(raw.latitude, raw.longitude, geo.STORED_PRECISION_FLOOR)
@@ -823,7 +837,8 @@ def _valid_base_url(url: str) -> bool:
 
 
 @app.post("/bxp/v2/nodes/announce")
-async def announce_node(body: NodeAnnounceRequest, request: Request):
+async def announce_node(body: NodeAnnounceRequest, request: Request,
+                        authorization: Optional[str] = Header(None)):
     """
     Register a peer node so it appears in GET /nodes. This is a directory
     entry only - this server never fetches the announced URL - and a node_id
@@ -831,6 +846,7 @@ async def announce_node(body: NodeAnnounceRequest, request: Request):
     """
     if not await _rl_register.check(_client_ip(request)):
         raise HTTPException(status_code=429, detail="Rate limit exceeded.")
+    _require_node_token(authorization)
     if not _valid_base_url(body.baseUrl):
         raise HTTPException(status_code=422, detail="baseUrl must be an http(s) URL.")
     try:
@@ -856,14 +872,10 @@ async def sync_pull(
     The cursor is the node's ingest sequence, not an observation timestamp, so
     late-arriving readings are never skipped and a bogus far-future timestamp
     cannot stall replication. Each reading carries its originating `nodeId`.
-    Gated by BXP_NODE_SYNC_TOKEN when set; trust, dedup across multiple peers
+    Needs BXP_NODE_SYNC_TOKEN (or BXP_OPEN_FEDERATION=true); trust, dedup across multiple peers
     and conflict resolution are deferred (SPEC.md 7 Stage 7).
     """
-    if BXP_NODE_SYNC_TOKEN:
-        scheme, _, token = (authorization or "").partition(" ")
-        supplied = token.strip() if scheme.lower() == "bearer" else ""
-        if not hmac.compare_digest(supplied.encode(), BXP_NODE_SYNC_TOKEN.encode()):
-            raise HTTPException(status_code=401, detail="Invalid or missing node token.")
+    _require_node_token(authorization)
     items, next_cursor = get_readings_since(since, limit)
     return {"status": "ok", "count": len(items), "data": {"readings": items},
             "nextCursor": next_cursor}

@@ -256,11 +256,14 @@ def test_aggregate_enforces_k_anonymity():
     _fresh()
     gh = geo.encode_geohash(5.6037, -0.187, 5)
     for i in range(4):
-        db.insert_reading(make_record(f"r{i}", ts=NOW_US + i))
+        db.insert_reading(make_record(f"r{i}", ts=NOW_US + i, device=f"dev-{i}"))
     assert db.get_aggregate(gh) is None
-    db.insert_reading(make_record("r4", ts=NOW_US + 4))
+    # A fifth row from an existing device is not a fifth source.
+    db.insert_reading(make_record("again", ts=NOW_US + 9, device="dev-0"))
+    assert db.get_aggregate(gh) is None
+    db.insert_reading(make_record("r4", ts=NOW_US + 4, device="dev-4"))
     agg = db.get_aggregate(gh)
-    assert agg["count"] == 5 and agg["kAnonymityMet"] is True
+    assert agg["count"] == 6 and agg["kAnonymityMet"] is True
 
 
 # ─── federated node registry ─────────────────────────────────

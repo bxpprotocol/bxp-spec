@@ -37,11 +37,12 @@ import json
 import sys
 import uuid
 import time
-import hashlib
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Union
+
+from bxp_canonical import canonical_hash, hash_matches
 
 # Ensure bxp_binary.py (sibling module, same dir) is importable regardless
 # of the caller's cwd or sys.path — needed by write_bxp_binary/read_bxp_binary.
@@ -372,13 +373,8 @@ def _build_bxp_record(data: dict, device_uuid: Optional[str] = None) -> dict:
         "generatedAt": datetime.now(timezone.utc).isoformat(),
     }
 
-    payload_str = json.dumps(
-        {k: v for k, v in record.items() if k != "payloadHash"},
-        sort_keys=True, separators=(',', ':'), default=str
-    )
-    record["payloadHash"] = "sha256:" + hashlib.sha256(
-        payload_str.encode()
-    ).hexdigest()
+    record["payloadHash"] = canonical_hash(
+        {k: v for k, v in record.items() if k != "payloadHash"})
 
     return record
 
@@ -486,12 +482,7 @@ def read_bxp(path: Union[str, Path]) -> dict:
 
     claimed_hash = record.get("payloadHash", "")
     check_record = {k: v for k, v in record.items() if k != "payloadHash"}
-    payload_str  = json.dumps(
-        check_record, sort_keys=True, separators=(',', ':'), default=str
-    )
-    computed = "sha256:" + hashlib.sha256(payload_str.encode()).hexdigest()
-
-    record["_integrityOk"] = (computed == claimed_hash)
+    record["_integrityOk"] = hash_matches(check_record, claimed_hash)
     record["_filePath"]    = str(path)
     record["_readAt"]      = datetime.now(timezone.utc).isoformat()
 
@@ -557,10 +548,7 @@ def validate_bxp_record(record: dict) -> dict:
     claimed = record.get("payloadHash", "")
     if claimed:
         check = {k: v for k, v in record.items() if k != "payloadHash"}
-        payload_str = json.dumps(check, sort_keys=True,
-                                 separators=(',', ':'), default=str)
-        computed = "sha256:" + hashlib.sha256(payload_str.encode()).hexdigest()
-        if computed != claimed:
+        if not hash_matches(check, claimed):
             errors.append("Payload hash mismatch — file may be tampered")
     else:
         warnings.append("No payloadHash — integrity unverifiable")
@@ -1090,16 +1078,10 @@ WHO_PM10_24H = 45.0
 WHO_NO2_24H  = 25.0
 
 
-def _canonical_json(obj) -> str:
-    """Stable, compact JSON for hash computation — matches TypeScript exactly."""
-    return json.dumps(obj, sort_keys=True, separators=(',', ':'), default=str)
-
-
 def _entry_hash(entry: dict) -> str:
     """SHA-256 of the entry with entryHash removed, compact sorted serialization."""
     check = {k: v for k, v in entry.items() if k != "entryHash"}
-    payload = _canonical_json(check)
-    return "sha256:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return canonical_hash(check)
 
 
 def createExposureEntry(
@@ -1194,7 +1176,8 @@ def validateExposureEntry(entry: dict) -> dict:
 
     claimed = entry.get("entryHash", "")
     computed = _entry_hash(entry)
-    if claimed and claimed != computed:
+    check = {k: v for k, v in entry.items() if k != "entryHash"}
+    if claimed and not hash_matches(check, claimed):
         errors.append(f"Entry hash mismatch — entry may be tampered (claimed {claimed[:16]}... computed {computed[:16]}...)")
 
     valid = len(errors) == 0

@@ -49,6 +49,13 @@ def setup_db():
 
 # ─── Health ───────────────────────────────────────────────────
 
+
+@pytest.fixture(autouse=True)
+def _open_federation(monkeypatch):
+    import server
+    monkeypatch.setattr(server, "OPEN_FEDERATION", True)
+
+
 class TestHealth:
     def test_health_ok(self):
         r = client.get("/bxp/v2/health")
@@ -536,7 +543,9 @@ class TestNearby:
         assert r.status_code == 200
         assert len(r.json()["data"]["readings"]) <= 2
 
-    def test_nearby_ranks_closer_fresher_above_farther_stale(self):
+    def test_nearby_ranks_closer_fresher_above_farther_stale(self, monkeypatch):
+        import server
+        monkeypatch.setattr(server, "DEVICE_PRECISION", 7)
         # Two readings at very different distances/ages from the query
         # point; the closer+fresher one should rank first (spec §7's own
         # example: 3min/400m should usually outrank 55min/50m — here we
@@ -792,11 +801,11 @@ class TestOwnershipAndPrivacy:
         assert (r["latitude"], r["longitude"]) != (5.60371, -0.18702)
         assert abs(r["latitude"] - 5.60371) < 0.03
 
-    def test_authenticated_device_keeps_full_precision(self):
+    def test_authenticated_device_is_coarsened_by_default(self):
         _, h = self._device()
         r = self._post(headers=h).json()["data"]["readings"][0]
-        assert (r["latitude"], r["longitude"]) == (5.60371, -0.18702)
-        assert len(r["geohash"]) == 7
+        assert (r["latitude"], r["longitude"]) != (5.60371, -0.18702)
+        assert len(r["geohash"]) == 5
 
     def test_duplicate_submission_is_reported_and_does_not_overwrite(self):
         first = self._post(timestampUs=1_700_000_000_000_000).json()["data"]["readings"][0]
@@ -877,3 +886,12 @@ class TestNodeRegistryAndPages:
         lines = client.get("/metrics").text.splitlines()
         assert not any(line.startswith("fake_metric") for line in lines)
         assert sum(line.startswith("bxp_info{") for line in lines) == 1
+
+
+def test_federation_is_closed_by_default(monkeypatch):
+    import server
+    monkeypatch.setattr(server, "OPEN_FEDERATION", False)
+    monkeypatch.setattr(server, "BXP_NODE_SYNC_TOKEN", "")
+    assert client.get("/bxp/v2/sync").status_code == 403
+    body = {"nodeId": "n-closed", "baseUrl": "http://peer.example"}
+    assert client.post("/bxp/v2/nodes/announce", json=body).status_code == 403

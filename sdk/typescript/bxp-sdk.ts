@@ -148,6 +148,8 @@ const AGENT_UNITS: Record<string, string> = {
 const BASE32 = '0123456789bcdefghjkmnpqrstuvwxyz';
 
 
+import { stableStringify } from './bxp-canonical.js';
+
 // ─── Geohash ──────────────────────────────────────────────────
 
 export function encodeGeohash(lat: number, lon: number, precision = 7): string {
@@ -317,8 +319,7 @@ export async function writeBxp(
     generatedAt: new Date().toISOString(),
   };
 
-  const payload = JSON.stringify(record, Object.keys(record).sort(), 0);
-  record.payloadHash = 'sha256:' + await sha256hex(payload);
+  record.payloadHash = 'sha256:' + await sha256hex(stableStringify(record));
   return record;
 }
 
@@ -521,25 +522,6 @@ export interface ExposureChainResult {
   errors:            string[];
   firstBrokenIndex:  number | null;
   entryCount:        number;
-}
-
-/**
- * Stable, compact JSON for hash computation — matches Python exactly:
- * json.dumps(obj, sort_keys=True, separators=(',', ':'), default=str)
- */
-export function stableStringify(obj: unknown): string {
-  return JSON.stringify(stableSort(obj));
-}
-
-function stableSort(value: unknown): unknown {
-  if (value === null || typeof value !== "object") return value;
-  if (Array.isArray(value)) return value.map(stableSort);
-  const obj = value as Record<string, unknown>;
-  const sorted: Record<string, unknown> = {};
-  for (const key of Object.keys(obj).sort()) {
-    sorted[key] = stableSort(obj[key]);
-  }
-  return sorted;
 }
 
 export function entryHash(entry: ExposureEntry): string {
@@ -779,3 +761,4 @@ export function readLedger(ledgerPath: string): {
 
 export default BXPClient;
 export * from './bxp-binary.js';
+export { stableStringify };

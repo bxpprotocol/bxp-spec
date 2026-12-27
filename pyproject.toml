@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bxp-sdk"
-version = "2.1.0"
+version = "2.2.0"
 description = "BXP (Breathe Exposure Protocol) Python SDK — Universal atmospheric exposure data interoperability"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -95,7 +95,7 @@ bxp-batch = "bxp_cli:batch_submit_cmd"
 # previously contained metadata only and every `pip install` produced an
 # unimportable distribution.
 [tool.setuptools]
-py-modules = ["bxp_sdk", "bxp_binary", "bxp_cli"]
+py-modules = ["bxp_sdk", "bxp_binary", "bxp_canonical", "bxp_cli"]
 
 [tool.setuptools.package-dir]
 "" = "sdk/python"

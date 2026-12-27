@@ -84,7 +84,7 @@ def check_python() -> None:
         return
     ok(f"{wheel.name} ships {len(modules)} module(s): {', '.join(modules)}")
 
-    expected = {"bxp_sdk.py", "bxp_binary.py", "bxp_cli.py"}
+    expected = {"bxp_sdk.py", "bxp_binary.py", "bxp_canonical.py", "bxp_cli.py"}
     missing = expected - set(modules)
     if missing:
         fail(f"{wheel.name} is missing expected modules: {sorted(missing)}")

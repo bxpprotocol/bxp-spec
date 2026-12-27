@@ -6,6 +6,22 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ---
 
+## [2.2.0] - 2026-12-27
+
+### Security and privacy
+- TypeScript `payloadHash` ignored all nested fields, so changed values still verified. Fixed.
+- Aggregates count distinct sources for k-anonymity; anonymous rows count as one.
+- Authenticated device locations are stored at geohash precision 5 by default (`BXP_DEVICE_PRECISION`).
+- `/sync` and `/nodes/announce` are closed unless `BXP_NODE_SYNC_TOKEN` or `BXP_OPEN_FEDERATION=true` is set.
+
+### Fixed
+- `paho-mqtt` is listed in `integrations/requirements.txt`; CI builds and starts the Docker image.
+- Bots that hold a write token no longer run on pushes or pull requests.
+
+### Changed
+- All hashes use RFC 8785 canonical JSON (SPEC 5.5.1a). Python still verifies its older hashes.
+  Older TypeScript `payloadHash` values will not verify; they never protected the data.
+
 ## [Unreleased]
 
 ### Fixed

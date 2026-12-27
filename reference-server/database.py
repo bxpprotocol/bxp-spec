@@ -23,6 +23,7 @@ Design notes (why this module looks the way it does):
 
 import hashlib
 import json
+import sys
 import os
 import sqlite3
 import threading
@@ -30,6 +31,9 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator, Optional
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sdk" / "python"))
+from bxp_canonical import canonical_hash, hash_matches
 
 import geo
 
@@ -311,8 +315,7 @@ def delete_reading(reading_id: str) -> Optional[str]:
 def canonical_payload_hash(record: dict) -> str:
     """SHA-256 over the record minus its own hash (SPEC.md section 5.5, canonical JSON)."""
     body = {k: v for k, v in record.items() if k != "payloadHash"}
-    text = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str)
-    return "sha256:" + hashlib.sha256(text.encode()).hexdigest()
+    return canonical_hash(body)
 
 
 def verify_reading(reading_id: str) -> Optional[dict]:
@@ -326,7 +329,8 @@ def verify_reading(reading_id: str) -> Optional[dict]:
     record = _row_to_reading(row)
     claimed = record.get("payloadHash", "")
     computed = canonical_payload_hash(record)
-    return {"readingId": reading_id, "integrityOk": computed == claimed,
+    body = {k: v for k, v in record.items() if k != "payloadHash"}
+    return {"readingId": reading_id, "integrityOk": hash_matches(body, claimed),
             "claimedHash": claimed, "computedHash": computed,
             "deleted": False, "deletionProof": None}
 
@@ -407,11 +411,14 @@ def get_aggregate(geohash: str, from_ts: Optional[int] = None,
         params.append(to_ts)
     row = _conn().execute(
         "SELECT COUNT(*) AS cnt, MIN(bxp_hri) AS min_hri, MAX(bxp_hri) AS max_hri, "  # noqa: S608
-        "AVG(bxp_hri) AS avg_hri, MIN(timestamp_us) AS first_ts, MAX(timestamp_us) AS last_ts "
+        "AVG(bxp_hri) AS avg_hri, MIN(timestamp_us) AS first_ts, MAX(timestamp_us) AS last_ts, "
+        # k-anonymity counts sources, not rows; all anonymous rows count as one.
+        "COUNT(DISTINCT CASE WHEN device_uuid LIKE 'anon@_%' ESCAPE '@' THEN 'anon' "
+        "ELSE device_uuid END) AS sources "
         f"FROM readings WHERE {' AND '.join(clauses)}",
         params,
     ).fetchone()
-    if not row or row["cnt"] < K_ANONYMITY_MIN:
+    if not row or row["sources"] < K_ANONYMITY_MIN:
         return None
     return {
         "geohash": geohash[:5],

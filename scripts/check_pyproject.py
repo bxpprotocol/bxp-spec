@@ -77,7 +77,7 @@ def main() -> int:
             "no code."
         )
     if modules:
-        expected = {"bxp_sdk", "bxp_binary", "bxp_cli"}
+        expected = {"bxp_sdk", "bxp_binary", "bxp_canonical", "bxp_cli"}
         missing = expected - set(modules)
         if missing:
             fail(f"py-modules is missing {sorted(missing)}")

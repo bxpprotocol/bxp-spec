@@ -1,13 +1,9 @@
 name: BXP Public Data Ingestion
 
 on:
-  # Autonomous: runs every 6 hours to seed the network with fresh data.
+  # No push or pull_request: this job holds a write token.
   schedule:
     - cron: "0 */6 * * *"
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
